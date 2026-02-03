@@ -1,4 +1,4 @@
-# 312826_mkp-a2avalidator
+# 312826_mkp-responsible-ai
 
 ## Repository Overview
 
