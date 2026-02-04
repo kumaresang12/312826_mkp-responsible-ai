@@ -17,6 +17,7 @@ This repository has configured rules and restrictions to maintain code quality a
 
 - **`main`** - Production-ready code. All releases are deployed from this branch.
 - **`dev`** - Default branch for development. All feature branches should be created from and merged into `dev`.
+- **`release`** - Gate keeper branch used for parallel integration and performance test.
 
 ### Feature Branches
 
@@ -37,10 +38,10 @@ This repository uses [CODEOWNERS](.github/CODEOWNERS) to automatically assign re
 
 ## Branch Protection Rules
 
-Both `dev` and `main` branches are protected with the following rules:
+The `dev`, `release` and `main` branches are protected with the following rules:
 
 ### Pull Request Requirements:
-- ✅ **Pull requests are mandatory** - You cannot push directly to `dev` or `main`
+- ✅ **Pull requests are mandatory** - You cannot push directly to `dev`, `release` or `main`
 - ✅ **At least 1 approval required** - Your PR must be approved before merging
 - ✅ **All conversations must be resolved** - No outstanding review comments allowed
 - ✅ **Status checks must pass** - All CI/CD checks must succeed
@@ -52,7 +53,7 @@ Both `dev` and `main` branches are protected with the following rules:
 
 ### Code Quality and Security
 
-The following automated checks are enforced on all PRs to `dev` and `main`:
+The following automated checks are enforced on all PRs to `dev`, `release` and `main`:
 
 - ✅ **Code scanning** - Security vulnerabilities are automatically detected
 - ✅ **Code quality checks** - Quality gates from CI/CD must pass
@@ -60,7 +61,7 @@ The following automated checks are enforced on all PRs to `dev` and `main`:
 
 ### Branch Protection
 
-- ❌ **`dev` and `main` branches cannot be deleted** - These branches are permanently protected
+- ❌ **`dev`, `release` and `main` branches cannot be deleted** - These branches are permanently protected
 
 ### Branch Naming Convention
 
@@ -96,7 +97,7 @@ This repository orchestrates workflows from the separate CI/CD repository [31282
 
 ### Automated Workflows
 
-- Workflows automatically trigger on pushes to `main` or `dev` branches
+- Workflows automatically trigger on pushes to `main`, `release` or `dev` branches
 - Manual workflow triggers are available via GitHub Actions UI
 - Workflows call external repository pipelines for builds and deployments
 
@@ -162,7 +163,7 @@ This repository orchestrates workflows from the separate CI/CD repository [31282
 
 ### Releasing to Production
 
-10. **Releases to `main`** are handled through PRs from `dev`:
+10. **Releases to `main`** are handled through PRs from `dev` → `release` → `main`:
     - Only designated release managers create these PRs
     - The same review and approval process applies
     - Additional release notes may be required
