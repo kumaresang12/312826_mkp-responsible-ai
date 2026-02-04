@@ -2,8 +2,8 @@
 
 ## Repository Overview
 
-This is a monolithic repository for the Reinvention.AI project. 
-The pipelines are seperated out into another repository 312826_ci-cd.
+Contains the code for Responsible AI validation agent. 
+The pipelines are separated out into another repository 312826_ci-cd.
 
 ## Repository Rules and Restrictions
 
@@ -16,8 +16,8 @@ This repository has configured rules and restrictions to maintain code quality a
 ### Main Branches
 
 - **`main`** - Production-ready code. All releases are deployed from this branch.
-- **`dev`** - Default branch for development. All feature branches should be created from and merged into `dev`.
 - **`release`** - Gate keeper branch used for parallel integration and performance test.
+- **`dev`** - Default branch for development. All feature branches should be created from and merged into `dev`.
 
 ### Feature Branches
 
