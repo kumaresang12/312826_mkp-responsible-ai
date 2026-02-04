@@ -4,7 +4,7 @@
 
 # Default owners for everything in the repo
 # These owners will be requested for review when someone opens a pull request
-* @Accenture-NEU/312826_eng_approvers_write
+* @Accenture-NEU/312826_engineering-mkpl-appr_Write
 
 # CI/CD and workflows
 /.github/workflows/ @Accenture-NEU/312826_devops_write
