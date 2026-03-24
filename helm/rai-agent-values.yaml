@@ -1,0 +1,44 @@
+# Application-specific values
+appName: raiagent
+namespace: ""
+ 
+# Deployment values
+image:
+  registry: "" # Specify registry if needed
+  repository: "" # Name of the container image
+  tag: "" # Image tag
+  registrySecret: "" # Kubernetes secret name for pulling images
+ 
+# Service values
+service:
+  type: ClusterIP # Kubernetes service type (ClusterIP, NodePort, LoadBalancer)
+  port: 8008 # Port exposed on the service
+ 
+# ConfigMap values
+configmap:
+  AZURE_OPENAI_API_KEY: "" # Azure OpenAI API key
+  AZURE_OPENAI_ENDPOINT: "" # Azure OpenAI endpoint
+  AZURE_OPENAI_DEPLOYMENT_NAME: "" # Azure OpenAI deployment name
+  AZURE_OPENAI_API_VERSION: "" # Azure OpenAI API version
+  AZURE_EMBEDDING_DEPLOYMENT: "" # Azure embedding deployment name
+  VALIDATOR_AGENT_URL: "" # Validator agent URL
+  SCM_MCP_URL: "" # SCM MCP URL
+  PORT: "" # PORT value
+  SERVER_MODE: "" # Server
+  APP_URL: "" # app url
+  PROXY_PATH: "/rai" # proxy path
+  AGENT_BASE_PATH: "/" # base Path
+  LLM_CONFIG_GRAPHQL_URL: "https:///marketplace/graphql/"
+  KEYCLOAK_BASE_URL: ""
+  KEYCLOAK_REALM: "devopsplatform"
+  KEYCLOAK_CLIENT_ID: "devops"
+  KEYCLOAK_CLIENT_SECRET: ""
+
+# Ingress values
+ingress:
+  enabled: false # Enable/disable ingress
+  path: /rai # Path for ingress
+  host:  # Hostname for ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx # Ingress class annotation
+

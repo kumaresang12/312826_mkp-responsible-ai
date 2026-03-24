@@ -50,13 +50,7 @@ python -m uvicorn agents.server:app \
   --host 0.0.0.0 --port 8010 &
 sleep 2
  
-# --------------------------------------------------
-# Streamlit UI
-# --------------------------------------------------
-echo "Starting Streamlit UI..."
-python -m streamlit run ui/app.py \
-  --server.port 8501 \
-  --server.address 0.0.0.0 &
+
  
 echo "✅ All services started successfully."
  

@@ -1,377 +1,329 @@
 import asyncio
-import copy
 import uuid
 import logging
-import traceback
 import os
-from datetime import datetime, timezone
 
-from a2a.types import TaskStatusUpdateEvent, TaskArtifactUpdateEvent
+# A2A Infrastructure Imports
+from a2a.server.agent_execution.agent_executor import AgentExecutor
+from a2a.server.agent_execution.context import RequestContext
+from a2a.server.events.event_queue import EventQueue
+from a2a.server.tasks import TaskUpdater
+
+from a2a.types import (
+    TaskState,
+    Part,
+    DataPart,
+)
+
+from a2a.utils import new_task
+
+# Local Project Dependencies
 from agents.RAIAgent import RAIAgent
 from mcp_client import MCPClient
 
 logger = logging.getLogger(__name__)
 
-IGNORE_DIRS = {
-    ".git",
-    "__pycache__",
-    "node_modules",
-    "venv",
-    ".venv",
-    "env",
-    ".env",
-    ".idea",
-    ".vscode",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".tox",
-    ".cache",
-    "dist",
-    "build",
-    "target",
-    "coverage",
-    "htmlcov",
-    ".next",
-    ".nuxt",
-}
 
-class RAITriggerExecutor:
+class RAITriggerExecutor(AgentExecutor):
+    """
+    RAI Validator Agent Executor adhering to strict A2A Lifecycle and
+    the Standardized Validator Agent Report Schema.
+    """
+
     def __init__(self, mcp_server_url: str | None = None):
-        """
-        RAI Trigger Executor
-
-        Notes:
-        - MCP server URL is NOT used directly here
-        - MCPClient encapsulates all MCP tool logic
-        """
+        super().__init__()
+        self.mcp_url = mcp_server_url
         self.repo_client = MCPClient()
-        self.master_agent = RAIAgent()
+        self.rai_engine = RAIAgent()
 
-    async def execute(self, context, event_queue):
-        context.expect_streaming = True
+    async def execute(self, context: RequestContext, event_queue: EventQueue):
 
-        context_id = getattr(context, "context_id", str(uuid.uuid4()))
-        task_id = getattr(context, "task_id", str(uuid.uuid4()))
+        # -------------------------------------------------
+        # 1. Payload & Metadata Extraction
+        # -------------------------------------------------
+        data_payload = self._get_payload_from_context(context)
 
-        logger.info("RAITriggerExecutor.execute() STARTED")
+        metadata = {
+            "contribution_id": data_payload.get("metadata", {}).get("contribution_id"),
+            "validation_id": data_payload.get("metadata", {}).get("validation_id"),
+        }
 
-        # --------------------------------------------------
-        # 1. Extract payload
-        # --------------------------------------------------
-        data_payload = self._extract_payload(context)
+        # -------------------------------------------------
+        # 2. Lifecycle: Task Submitted
+        # -------------------------------------------------
+        task = context.current_task or new_task(context.message)
 
-        if not data_payload:
-            await self._emit_status(
-                event_queue,
-                context_id,
-                task_id,
-                "failed",
-                "Invalid request payload",
-                {},
-                final=True,
-            )
-            return {}
+        if not context.current_task:
+            task.history[0].parts[0].root.data["metadata"] = metadata
+            await event_queue.enqueue_event(task)
 
-        original_domains = data_payload.get("domains", [])
-        original_metadata = data_payload.get("metadata", {})
+        updater = TaskUpdater(event_queue, task.id, task.context_id)
 
-        metadata = data_payload.get("metadata", {})
-
-        # --------------------------------------------------
-        # 2. SUBMITTED
-        # --------------------------------------------------
-        await self._emit_status(
-            event_queue,
-            context_id,
-            task_id,
-            "submitted",
-            "Request received.",
-            metadata,
+        # -------------------------------------------------
+        # 3. Status Update: Working
+        # -------------------------------------------------
+        await updater.update_status(
+            TaskState.working,
+            {
+                "kind": "message",
+                "role": "agent",
+                "messageId": str(uuid.uuid4()),
+                "parts": [
+                    {"kind": "text", "text": "Fetching repository content..."},
+                    {"kind": "data", "data": {"metadata": metadata}},
+                ],
+            },
+            final=False
         )
 
-        # --------------------------------------------------
-        # 3. DOWNLOAD REPOSITORY (VIA MCPClient)
-        # --------------------------------------------------
         try:
-            repo_url = data_payload.get("repo_url")
-            token = data_payload.get("token")
-            branch = data_payload.get("branch")
 
-            if not repo_url:
-                raise ValueError("repo_url is required")
+            # -------------------------------------------------
+            # Download Repository
+            # -------------------------------------------------
+            repo_url = data_payload.get("repo_url") or data_payload.get("repo_clone_url")
 
-            response = await self.repo_client.download_from_url(
+            download_info = await self.repo_client.download_from_url(
                 repo_url=repo_url,
-                token=token,
-                branch=branch,
+                token=data_payload.get("token"),
+                branch=data_payload.get("branch")
             )
 
-            extract_path = response.get("extract_path")
-            if not extract_path or not os.path.isdir(extract_path):
-                raise RuntimeError(
-                    f"Invalid extract_path returned: {extract_path}"
+            root_path = download_info.get("extract_path")
+
+            repo_files = (
+                self._scan_repo(root_path)
+                if root_path and os.path.isdir(root_path)
+                else {}
+            )
+
+            # -------------------------------------------------
+            # Empty Repository Check
+            # -------------------------------------------------
+            if not repo_files:
+
+                await updater.update_status(
+                    TaskState.input_required,
+                    {
+                        "kind": "message",
+                        "role": "agent",
+                        "messageId": str(uuid.uuid4()),
+                        "parts": [
+                            {
+                                "kind": "text",
+                                "text": "The provided repository is empty. Please provide a repository containing source code to proceed."
+                            },
+                            {"kind": "data", "data": {"metadata": metadata}},
+                        ],
+                    },
+                    final=True
                 )
+                return
 
-            files: dict[str, str] = {}
+            # -------------------------------------------------
+            # Prepare Evaluation Payload
+            # -------------------------------------------------
+            repo_meta = self.repo_client.parse_repo_url(repo_url)
 
-            # --------------------------------------------------
-            # 1️⃣ Explicitly load README files first
-            # --------------------------------------------------
-            for root, dirs, filenames in os.walk(extract_path):
-
-                dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
-
-                for filename in filenames:
-
-                    lower = filename.lower()
-
-                    if lower.startswith("readme"):
-
-                        file_path = os.path.join(root, filename)
-                        rel_path = os.path.relpath(file_path, extract_path)
-
-                        try:
-                            with open(file_path, "r", encoding="utf-8") as f:
-                                files[rel_path] = f.read()
-                        except Exception:
-                            with open(file_path, "r", errors="ignore") as f:
-                                files[rel_path] = f.read()
-
-            # --------------------------------------------------
-            # 2️⃣ Load all other repository files
-            # --------------------------------------------------
-            for root, dirs, filenames in os.walk(extract_path):
-
-                dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
-
-                for filename in filenames:
-
-                    if filename.lower().startswith("readme"):
-                        continue
-
-                    file_path = os.path.join(root, filename)
-                    rel_path = os.path.relpath(file_path, extract_path)
-
-                    try:
-                        with open(file_path, "r", encoding="utf-8") as f:
-                            files[rel_path] = f.read()
-                    except Exception:
-                        with open(file_path, "r", errors="ignore") as f:
-                            files[rel_path] = f.read()
-
-            repo_info = self.repo_client.parse_repo_url(repo_url)
-
-            data_payload["asset_sources"] = {
-                "scm_type": repo_info["scm_type"],
-                "uploaded_files": {
-                    "file_names": list(files.keys()),
-                    "file_contents": files,
-                },
-                "domains": original_domains,
-                "metadata": original_metadata,
+            eval_payload = {
+                **data_payload,
+                "asset_sources": {
+                    "scm_type": repo_meta["scm_type"],
+                    "uploaded_files": {
+                        "file_names": list(repo_files.keys()),
+                        "file_contents": repo_files
+                    },
+                    "metadata": metadata,
+                }
             }
 
-            await self._emit_status(
-                event_queue,
-                context_id,
-                task_id,
-                "working",
-                f"Repository downloaded and loaded ({len(files)} files).",
-                metadata,
-            )
-
-        except Exception:
-            logger.error(
-                "Repository download failed:\n%s",
-                traceback.format_exc(),
-            )
-            await self._emit_status(
-                event_queue,
-                context_id,
-                task_id,
-                "failed",
-                "Repository download failed",
-                metadata,
-                final=True,
-            )
-            return {}
-
-        # --------------------------------------------------
-        # 4. RUN EVALUATIONS
-        # --------------------------------------------------
-        await self._emit_status(
-            event_queue,
-            context_id,
-            task_id,
-            "working",
-            (
-                "Running Security, Privacy, Fairness, "
-                "Reliability and Transparency scans"
-            ),
-            metadata,
-        )
-
-        try:
-
-            result = await asyncio.get_running_loop().run_in_executor(
+            # -------------------------------------------------
+            # Run RAI Evaluation
+            # -------------------------------------------------
+            raw_report = await asyncio.get_running_loop().run_in_executor(
                 None,
-                self.master_agent.evaluate,
-                data_payload,
+                self.rai_engine.evaluate,
+                eval_payload
             )
 
-            all_checks = result.get("results", [])
-            final_verdict = result.get("overall_verdict", "passed")
-            final_summary = result.get("overall_summary", "")
+            # Safety fallback
+            if not raw_report:
+                logger.error("RAI engine returned empty report")
 
+                raw_report = {
+                    "overall_verdict": "failed",
+                    "overall_summary": "RAI evaluation failed due to internal error.",
+                    "results": []
+                }
 
-            # --------------------------------------------------
-            # 5. EMIT ARTIFACT
-            # --------------------------------------------------
-            merged_result = {
-                "overall_verdict": final_verdict,
-                "overall_summary": final_summary,
-                "results": all_checks,
+            # -------------------------------------------------
+            # Ensure Summary Exists
+            # -------------------------------------------------
+            summary = raw_report.get("overall_summary")
+
+            if not summary:
+                if raw_report.get("overall_verdict") == "completed":
+                    summary = (
+                        "The repository passed Responsible AI evaluation. "
+                        "No significant issues were detected across Security, "
+                        "Privacy, Transparency, Reliability, or Fairness checks."
+                    )
+                else:
+                    summary = "Responsible AI validation failed due to detected policy violations."
+
+            # -------------------------------------------------
+            # Artifact Mapping (Validator Schema)
+            # -------------------------------------------------
+            standard_report = {
+                "name": "Responsible AI Validator",
+                "status": "completed"
+                if raw_report.get("overall_verdict") == "completed"
+                else "failed",
+                "summary": summary,
+                "checks": [
+                    {
+                        "name": check.get("name", "Unknown Check"),
+                        "status": "PASS"
+                        if check.get("status", "").upper() == "PASS"
+                        else "FAIL",
+                        "details": check.get("details", {})
+                    }
+                    for check in raw_report.get("results", [])
+                ]
             }
 
-            await self._emit_artifact(
-                event_queue,
-                context_id,
-                task_id,
-                "RAI_Report",
-                merged_result,
-                metadata,
+            # -------------------------------------------------
+            # Emit Artifact
+            # -------------------------------------------------
+            await updater.add_artifact(
+                name="rai_report",
+                parts=[
+                    Part(
+                        root=DataPart(
+                            data={
+                                "metadata": metadata,
+                                "result": standard_report,
+                            }
+                        )
+                    )
+                ],
             )
 
-            final_state = "failed" if final_verdict == "failed" else "completed"
+            # -------------------------------------------------
+            # Final Status Update
+            # -------------------------------------------------
+            outcome = standard_report["status"]
 
-            await self._emit_status(
-                event_queue,
-                context_id,
-                task_id,
-                final_state,
-                "Validation completed",
-                metadata,
-                final=True,
+            terminal_state = (
+                TaskState.completed
+                if outcome == "completed"
+                else TaskState.failed
             )
 
-            return {}
+            terminal_msg = f"Evaluation finished. Result: {outcome.upper()}"
 
-        except Exception:
-
-            logger.error(
-                "Evaluation failed:\n%s",
-                traceback.format_exc(),
-            )
-
-            await self._emit_status(
-                event_queue,
-                context_id,
-                task_id,
-                "failed",
-                "Evaluation failed",
-                metadata,
-                final=True,
-            )
-
-            return {}
-    # --------------------------------------------------
-    # Helpers
-    # --------------------------------------------------
-    def _extract_payload(self, context):
-        for part in context.message.parts:
-            root = getattr(part, "root", part)
-            kind = getattr(
-                getattr(root, "kind", None),
-                "value",
-                getattr(root, "kind", None),
-            )
-            if kind == "data":
-                data = getattr(root, "data", None)
-                return (
-                    data.model_dump()
-                    if hasattr(data, "model_dump")
-                    else data
-                )
-        return None
-
-    async def _emit_status(
-        self,
-        queue,
-        context_id,
-        task_id,
-        state,
-        text,
-        metadata,
-        final=False,
-    ):
-        event = {
-            "contextId": context_id,
-            "taskId": task_id,
-            "kind": "status-update",
-            "final": final,
-            "status": {
-                "state": state,
-                "timestamp": datetime.now(timezone.utc)
-                .isoformat()
-                .replace("+00:00", "Z"),
-                "message": {
+            await updater.update_status(
+                terminal_state,
+                {
                     "kind": "message",
                     "role": "agent",
                     "messageId": str(uuid.uuid4()),
                     "parts": [
-                        {"kind": "text", "text": text},
-                        {
-                            "kind": "data",
-                            "data": {"metadata": metadata},
-                        },
+                        {"kind": "text", "text": terminal_msg},
+                        {"kind": "data", "data": {"metadata": metadata}},
                     ],
                 },
-            },
-        }
+                final=True,
+            )
 
-        await queue.enqueue_event(TaskStatusUpdateEvent(**event))
-        await asyncio.sleep(0.05)
+        except Exception as e:
 
-    async def _emit_artifact(
-        self,
-        queue,
-        context_id,
-        task_id,
-        name,
-        result_data,
-        metadata,
-    ):
-        artifact = {
-            "contextId": context_id,
-            "taskId": task_id,
-            "kind": "artifact-update",
-            "artifact": {
-                "artifactId": str(uuid.uuid4()),
-                "name": name,
+            logger.exception("RAI Workflow failure")
+
+            await updater.update_status(
+                TaskState.failed,
+                {
+                    "kind": "message",
+                    "role": "agent",
+                    "messageId": str(uuid.uuid4()),
+                    "parts": [
+                        {"kind": "text", "text": f"Pipeline Failure: {str(e)}"},
+                        {"kind": "data", "data": {"metadata": metadata}},
+                    ],
+                },
+                final=True,
+            )
+
+    async def cancel(self, context: RequestContext, event_queue: EventQueue):
+
+        updater = TaskUpdater(event_queue, context.task_id, context.context_id)
+
+        await updater.update_status(
+            TaskState.failed,
+            {
+                "kind": "message",
+                "role": "agent",
+                "messageId": str(uuid.uuid4()),
                 "parts": [
-                    {
-                        "kind": "data",
-                        "data": {
-                            "metadata": {
-                                "contribution_id": metadata.get(
-                                    "contribution_id"
-                                ),
-                                "validation_id": metadata.get(
-                                    "validation_id"
-                                ),
-                            },
-                            "result": {
-                                "name": "RAI Evaluation Report",
-                                "status": result_data.get("overall_verdict"),
-                                "summary": result_data.get("overall_summary"),
-                                "checks": result_data.get("results"),
-                            },
-                        },
-                    }
+                    {"kind": "text", "text": "Validation task cancelled."},
+                    {"kind": "data", "data": {"metadata": {}}},
                 ],
             },
-        }
-
-        await queue.enqueue_event(
-            TaskArtifactUpdateEvent(**artifact)
+            final=True,
         )
+
+    # -------------------------------------------------
+    # Helpers
+    # -------------------------------------------------
+
+    def _get_payload_from_context(self, context):
+
+        for part in context.message.parts:
+
+            root = getattr(part, "root", part)
+            kind = getattr(root, "kind", None)
+
+            if kind == "data" or getattr(kind, "value", None) == "data":
+
+                payload = getattr(root, "data", None)
+
+                return (
+                    payload.model_dump()
+                    if hasattr(payload, "model_dump")
+                    else payload
+                )
+
+        return {}
+
+    def _scan_repo(self, path):
+
+        index = {}
+
+        skips = {".git", "__pycache__", "node_modules", "venv", ".env"}
+
+        if not path or not os.path.exists(path):
+            return index
+
+        for root, dirs, files in os.walk(path):
+
+            dirs[:] = [d for d in dirs if d not in skips]
+
+            for file in files:
+
+                abs_f = os.path.join(root, file)
+
+                try:
+
+                    with open(
+                        abs_f,
+                        "r",
+                        encoding="utf-8",
+                        errors="ignore"
+                    ) as f:
+
+                        index[os.path.relpath(abs_f, path)] = f.read()
+
+                except Exception:
+                    continue
+
+        return index

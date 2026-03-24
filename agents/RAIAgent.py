@@ -286,18 +286,66 @@ class RAIAgent:
                 }
             })
 
+        
+                # -----------------------------------------------------
+        # Generate summary
         # -----------------------------------------------------
-        # Hardcoded summary when evaluation passes
-        # -----------------------------------------------------
-
-        summary = None
 
         if overall == "completed":
+
             summary = (
                 "The repository passed Responsible AI evaluation. "
                 "No significant issues were detected across Security, Privacy, "
                 "Transparency, Reliability, or Fairness checks."
             )
+
+        else:
+
+            summary = "Responsible AI validation failed."
+
+            issues_text = []
+
+            for r in formatted_results:
+                if r["status"] == "FAIL":
+                    for issue in r["details"].get("issues", []):
+                        issues_text.append(issue.get("issue", ""))
+
+            issues_blob = "\n".join(issues_text[:20])
+
+            if self.llm and self.deployment:
+
+                try:
+
+                    prompt = f"""
+You are a Responsible AI auditor.
+
+Summarize why the repository failed Responsible AI validation based on the issues below.
+Focus only on the main problems.
+
+Issues:
+{issues_blob}
+
+Return a short summary in 1–2 sentences.
+"""
+
+                    resp = self.llm.chat.completions.create(
+                        model=self.deployment,
+                        messages=[{"role": "user", "content": prompt}],
+                        temperature=0,
+                        max_tokens=120
+                    )
+
+                    summary = resp.choices[0].message.content.strip()
+
+                except Exception as e:
+
+                    logger.warning("LLM summary generation failed: %s", e)
+
+                    summary = "Responsible AI validation failed due to policy violations."
+
+        # -----------------------------------------------------
+        # FINAL RETURN
+        # -----------------------------------------------------
 
         return {
             "status": "ok",

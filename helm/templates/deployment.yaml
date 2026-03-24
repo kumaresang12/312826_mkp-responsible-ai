@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "raiagent.fullname" . }}
+  namespace: {{ include "raiagent.namespace" . }}
+spec:
+  replicas: {{ .Values.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ include "raiagent.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "raiagent.name" . }}
+    spec:
+      containers:
+        - name: {{ include "raiagent.name" . }}
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          ports:
+            - containerPort: {{ .Values.service.port }}
+          env:
+            - name: AZURE_OPENAI_API_KEY
+              value: {{ .Values.configmap.AZURE_OPENAI_API_KEY | quote }}
+            - name: AZURE_OPENAI_ENDPOINT
+              value: {{ .Values.configmap.AZURE_OPENAI_ENDPOINT | quote }}
+            - name: AZURE_OPENAI_DEPLOYMENT_NAME
+              value: {{ .Values.configmap.AZURE_OPENAI_DEPLOYMENT_NAME | quote }}
+            - name: AZURE_OPENAI_API_VERSION
+              value: {{ .Values.configmap.AZURE_OPENAI_API_VERSION | quote }}
+            - name: AZURE_EMBEDDING_DEPLOYMENT
+              value: {{ .Values.configmap.AZURE_EMBEDDING_DEPLOYMENT | quote }}
+            - name: VALIDATOR_AGENT_URL
+              value: {{ .Values.configmap.VALIDATOR_AGENT_URL | quote }}
+            - name: SCM_MCP_URL
+              value: {{ .Values.configmap.SCM_MCP_URL | quote }}
+            - name: PORT
+              value: {{ .Values.configmap.PORT | quote }}
+            - name: SERVER_MODE
+              value: {{ .Values.configmap.SERVER_MODE | quote }}
+            - name: APP_URL
+              value: {{ .Values.configmap.APP_URL | quote }}    
+            - name: PROXY_PATH
+              value: {{ .Values.configmap.PROXY_PATH | quote }}
+            - name: AGENT_BASE_PATH
+              value: {{ .Values.configmap.AGENT_BASE_PATH | quote }}
+            - name: LLM_CONFIG_GRAPHQL_URL
+              value: {{ .Values.configmap.LLM_CONFIG_GRAPHQL_URL | quote }}
+            - name: KEYCLOAK_BASE_URL
+              value: {{ .Values.configmap.KEYCLOAK_BASE_URL | quote }}
+            - name: KEYCLOAK_REALM
+              value: {{ .Values.configmap.KEYCLOAK_REALM | quote }}
+            - name: KEYCLOAK_CLIENT_ID
+              value: {{ .Values.configmap.KEYCLOAK_CLIENT_ID | quote }}
+            - name: KEYCLOAK_CLIENT_SECRET
+              value: {{ .Values.configmap.KEYCLOAK_CLIENT_SECRET | quote }}
+
+      imagePullSecrets:
+        - name: {{ .Values.image.registrySecret | quote }}
+
