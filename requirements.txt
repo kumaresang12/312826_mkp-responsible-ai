@@ -65,12 +65,12 @@ safety==2.3.5
 
 # ----------------------------
 
-# Cryptography & security (PRESIDIO-COMPATIBLE)
+# Cryptography & security (UPDATED)
 
 # ----------------------------
 
 cryptography==44.0.2
-pyOpenSSL==23.3.0
+pyOpenSSL>=24.0.0
 
 # ----------------------------
 
