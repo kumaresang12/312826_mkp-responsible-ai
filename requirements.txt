@@ -54,12 +54,12 @@ spacy==3.7.2
 
 # ----------------------------
 
-# Code & security scanning
+# Code & security scanning (FIXED)
 
 # ----------------------------
 
 bandit==1.7.7
-checkov==2.5.3
+checkov>=3.0.0
 pip-audit>=2.8.0
 cyclonedx-python-lib>=7,<9
 semgrep==1.45.0
