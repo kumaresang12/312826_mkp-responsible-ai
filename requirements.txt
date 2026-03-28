@@ -14,11 +14,11 @@ fastmcp==0.1.0
 
 # ----------------------------
 
-# UI
+# UI (UPDATED)
 
 # ----------------------------
 
-streamlit==1.31.1
+streamlit>=1.36.0
 plotly==5.18.0
 fpdf==1.7.2
 
@@ -120,7 +120,7 @@ python-frontmatter==1.0.0
 
 # ----------------------------
 
-# 🔥 CRITICAL FIX (add BEFORE a2a-sdk)
+# Shared dependency (required)
 
 # ----------------------------
 
@@ -128,7 +128,7 @@ protobuf==5.29.5
 
 # ----------------------------
 
-# a2a-sdk (keep after protobuf)
+# a2a-sdk
 
 # ----------------------------
 
