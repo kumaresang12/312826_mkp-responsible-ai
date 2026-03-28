@@ -1,0 +1,99 @@
+# =============================================================================
+# CI/CD Workflow: MKP Responsible AI Agent - Build and Deploy via Helm
+# =============================================================================
+# Builds the Responsible AI Agent Docker image, pushes to ECR, and deploys
+# to EKS using Helm charts via the centralized reusable workflow.
+#
+# Trigger strategy:
+#   - Push to main/dev: auto-detect environment and deploy
+#   - Push to feat/*/bugfix/*: build only (deploy via manual trigger)
+#   - Manual dispatch: choose environment and force deploy
+#
+# Secrets required (GitHub Environment or Repository):
+#   - encryption keys for the agent
+#
+# SSM Parameters expected (under /{environment}/ prefix):
+#   - /riai/keycloak/client_id
+#   - /riai/keycloak/client_secret
+#   - /riai/keycloak/realm
+#   - /riai/keycloak/base_url
+# =============================================================================
+
+name: Build and Deploy Responsible AI Agent
+
+on:
+#   push:
+#     branches:
+#       - main
+#       - dev
+#       - 'feat/**'
+#       - 'fix/**'
+#       - 'hotfix/**'
+#       - 'release/**'
+#   pull_request:
+#     branches: [main, dev]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment (e.g., devops11, prod01)'
+        required: true
+        type: string
+      deploy:
+        description: 'Deploy after build'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+  security-events: write
+
+jobs:
+  build-deploy:
+    uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-helm-build-deploy.yml@dev
+    with:
+      # Environment
+      environment: ${{ inputs.environment || '' }}
+      deploy: ${{ inputs.deploy || false }}
+      caller-ref: ${{ github.ref }}
+      caller-ref-name: ${{ github.ref_name }}
+      pr-number: ${{ github.event.pull_request.number || '' }}
+
+      # Build
+      ecr-repository: reinvention-ai/responsibleai-agent
+      dockerfile: Dockerfile
+      python-version: '3.11'
+      skip-tests: true
+
+      # Helm
+      helm-release-name: rai-agent
+      helm-chart-path: ./helm
+      helm-namespace: marketplace
+      helm-custom-values-path: ./helm/rai-agent-values.yaml
+      image-values-path: global.raiagent.image
+
+      # SSM Parameters (mapped to global.config.{KEY} Helm paths)
+      ssm-parameters: |
+        KEYCLOAK_CLIENT_ID=/riai/marketplace/keycloak/backend_client_id
+        KEYCLOAK_CLIENT_SECRET=/riai/marketplace/keycloak/backend_client_secret
+        KEYCLOAK_REALM=/riai/keycloak/realm_name
+        KEYCLOAK_BASE_URL=/riai/keycloak/external_url
+        HOST=/riai/marketplace/external_url
+      ssm-fail-on-missing: true
+
+    secrets:
+      # Secrets as JSON — keys are Helm value paths
+      values_secrets: |-
+        {
+          "global.config,AZURE_EMBEDDING_DEPLOYMENT": "${{ secrets.AZURE_EMBEDDING_DEPLOYMENT }}",
+          "global.config,AZURE_OPENAI_API_KEY": "${{ secrets.AZURE_OPENAI_API_KEY }}",
+          "global.config,AZURE_OPENAI_API_VERSION": "${{ secrets.AZURE_OPENAI_API_VERSION }}",
+          "global.config,AZURE_OPENAI_DEPLOYMENT_NAME": "${{ secrets.AZURE_OPENAI_DEPLOYMENT_NAME }}",
+          "global.config,AZURE_OPENAI_ENDPOINT": "${{ secrets.AZURE_OPENAI_ENDPOINT }}",
+          "global.config,AGENT_BASE_PATH": "${{ secrets.AGENT_BASE_PATH }}",
+          "global.config,PORT": "${{ secrets.PORT }}",
+          "global.config,PROXY_PATH": "${{ secrets.PROXY_PATH }}",
+          "global.config.SCM_MCP_URL": "${{ secrets.SCM_MCP_URL }}",
+          "global.config.SERVER_MODE": "${{ secrets.SERVER_MODE }}",
+        }

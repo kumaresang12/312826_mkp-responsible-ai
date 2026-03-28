@@ -2,22 +2,21 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "raiagent.fullname" . }}-configmap
-  namespace: {{ include "raiagent.namespace" . }}
 data:
-  AZURE_OPENAI_API_KEY: {{ .Values.configmap.AZURE_OPENAI_API_KEY | quote }}
-  AZURE_OPENAI_ENDPOINT: {{ .Values.configmap.AZURE_OPENAI_ENDPOINT | quote }}
-  AZURE_OPENAI_DEPLOYMENT_NAME: {{ .Values.configmap.AZURE_OPENAI_DEPLOYMENT_NAME | quote }}
-  AZURE_OPENAI_API_VERSION: {{ .Values.configmap.AZURE_OPENAI_API_VERSION | quote }}
-  AZURE_EMBEDDING_DEPLOYMENT: {{ .Values.configmap.AZURE_EMBEDDING_DEPLOYMENT | quote }}
-  VALIDATOR_AGENT_URL: {{ .Values.configmap.VALIDATOR_AGENT_URL | quote }}
-  SCM_MCP_URL: {{ .Values.configmap.SCM_MCP_URL | quote }}
-  PORT: {{ .Values.configmap.PORT | quote }}
-  SERVER_MODE: {{ .Values.configmap.SERVER_MODE | quote }}
-  APP_URL: {{ .Values.configmap.APP_URL | quote }}
-  PROXY_PATH: {{ .Values.configmap.PROXY_PATH | quote }}
-  AGENT_BASE_PATH: {{ .Values.configmap.AGENT_BASE_PATH | quote }}
-  LLM_CONFIG_GRAPHQL_URL: {{ .Values.configmap.LLM_CONFIG_GRAPHQL_URL | quote }}
-  KEYCLOAK_BASE_URL: {{ .Values.configmap.KEYCLOAK_BASE_URL | quote }}
-  KEYCLOAK_REALM: {{ .Values.configmap.KEYCLOAK_REALM | quote }}
-  KEYCLOAK_CLIENT_ID: {{ .Values.configmap.KEYCLOAK_CLIENT_ID | quote }}
-  KEYCLOAK_CLIENT_SECRET: {{ .Values.configmap.KEYCLOAK_CLIENT_SECRET | quote }}
+  AZURE_OPENAI_API_KEY: {{ .Values.global.config.AZURE_OPENAI_API_KEY | quote }}
+  AZURE_OPENAI_ENDPOINT: {{ .Values.global.config.AZURE_OPENAI_ENDPOINT | quote }}
+  AZURE_OPENAI_DEPLOYMENT_NAME: {{ .Values.global.config.AZURE_OPENAI_DEPLOYMENT_NAME | quote }}
+  AZURE_OPENAI_API_VERSION: {{ .Values.global.config.AZURE_OPENAI_API_VERSION | quote }}
+  AZURE_EMBEDDING_DEPLOYMENT: {{ .Values.global.config.AZURE_EMBEDDING_DEPLOYMENT | quote }}
+  VALIDATOR_AGENT_URL: "{{- .Values.global.config.HOST }}/riai/marketplace-api/validator_status"
+  SCM_MCP_URL: {{ .Values.global.config.SCM_MCP_URL | quote }}
+  PORT: {{ .Values.global.config.PORT | quote }}
+  SERVER_MODE: {{ .Values.global.config.SERVER_MODE | quote }}
+  APP_URL: "{{- .Values.global.config.HOST }}"
+  PROXY_PATH: {{ .Values.global.config.PROXY_PATH | quote }}
+  AGENT_BASE_PATH: {{ .Values.global.config.AGENT_BASE_PATH | quote }}
+  LLM_CONFIG_GRAPHQL_URL: "{{- .Values.global.config.HOST }}/riai/marketplace-api/graphql"
+  KEYCLOAK_BASE_URL: {{ .Values.global.config.KEYCLOAK_BASE_URL | quote }}
+  KEYCLOAK_REALM: {{ .Values.global.config.KEYCLOAK_REALM | quote }}
+  KEYCLOAK_CLIENT_ID: {{ .Values.global.config.KEYCLOAK_CLIENT_ID | quote }}
+  KEYCLOAK_CLIENT_SECRET: {{ .Values.global.config.KEYCLOAK_CLIENT_SECRET | quote }}

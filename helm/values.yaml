@@ -1,12 +1,12 @@
 # Application-specific values
 appName: raiagent
-namespace: ethan
+namespace: marketplace
  
 # Deployment values
 image:
   registry: "" # Specify registry if needed
-  name: raiimage # Name of the container image
-  tag: latest # Image tag
+  name:  # Name of the container image
+  tag:  # Image tag
   registrySecret: acr-regcred # Kubernetes secret name for pulling images
  
 # Service values
@@ -36,7 +36,7 @@ configmap:
  
 # Ingress values
 ingress:
-  enabled: true # Enable/disable ingress
+  enabled: false # Enable/disable ingress
   path: /rai # Path for ingress
   host: reinvention-marketplace.gvsmb.com # Hostname for ingress
   annotations:
