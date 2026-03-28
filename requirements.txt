@@ -72,7 +72,7 @@ great-expectations==0.17.21
 # Testing
 # ----------------------------
 pytest-benchmark==4.0.0
-cyclonedx-python-lib>=2.4.0
+cyclonedx-python-lib
 
 # ----------------------------
 # Content processing
