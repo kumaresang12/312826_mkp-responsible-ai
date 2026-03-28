@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 if os.path.exists(".env"):
     load_dotenv()
 
-INTROSPECT_PATH = "/auth/realms/{realm}/protocol/openid-connect/token/introspect"
+INTROSPECT_PATH = "/realms/{realm}/protocol/openid-connect/token/introspect"
 
 KEYCLOAK_BASE_URL = os.getenv("KEYCLOAK_BASE_URL")
 REALM = os.getenv("KEYCLOAK_REALM")
