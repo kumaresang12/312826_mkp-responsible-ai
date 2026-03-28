@@ -65,7 +65,7 @@ cerberus==1.3.5
 # ----------------------------
 # Data quality / ML validation
 # ----------------------------
-deepchecks==0.17.6
+deepchecks==0.17.5
 great-expectations==0.17.21
 
 # ----------------------------
