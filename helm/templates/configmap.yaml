@@ -8,14 +8,14 @@ data:
   AZURE_OPENAI_DEPLOYMENT_NAME: {{ .Values.global.config.AZURE_OPENAI_DEPLOYMENT_NAME | quote }}
   AZURE_OPENAI_API_VERSION: {{ .Values.global.config.AZURE_OPENAI_API_VERSION | quote }}
   AZURE_EMBEDDING_DEPLOYMENT: {{ .Values.global.config.AZURE_EMBEDDING_DEPLOYMENT | quote }}
-  VALIDATOR_AGENT_URL: "{{- .Values.global.config.HOST }}/riai/marketplace-api/validator_status"
+  VALIDATOR_AGENT_URL: "{{- .Values.global.config.VALIDATOR_AGENT_URL }}"
   SCM_MCP_URL: {{ .Values.global.config.SCM_MCP_URL | quote }}
   PORT: {{ .Values.global.config.PORT | quote }}
   SERVER_MODE: {{ .Values.global.config.SERVER_MODE | quote }}
   APP_URL: "{{- .Values.global.config.HOST }}"
   PROXY_PATH: {{ .Values.global.config.PROXY_PATH | quote }}
   AGENT_BASE_PATH: {{ .Values.global.config.AGENT_BASE_PATH | quote }}
-  LLM_CONFIG_GRAPHQL_URL: "{{- .Values.global.config.HOST }}/riai/marketplace-api/graphql"
+  LLM_CONFIG_GRAPHQL_URL: "{{- .Values.global.config.LLM_CONFIG_GRAPHQL_URL }}"
   KEYCLOAK_BASE_URL: {{ .Values.global.config.KEYCLOAK_BASE_URL | quote }}
   KEYCLOAK_REALM: {{ .Values.global.config.KEYCLOAK_REALM | quote }}
   KEYCLOAK_CLIENT_ID: {{ .Values.global.config.KEYCLOAK_CLIENT_ID | quote }}
