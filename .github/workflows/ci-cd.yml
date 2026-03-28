@@ -95,5 +95,5 @@ jobs:
           "global.config,PORT": "${{ secrets.PORT }}",
           "global.config,PROXY_PATH": "${{ secrets.PROXY_PATH }}",
           "global.config.SCM_MCP_URL": "${{ secrets.SCM_MCP_URL }}",
-          "global.config.SERVER_MODE": "${{ secrets.SERVER_MODE }}",
+          "global.config.SERVER_MODE": "${{ secrets.SERVER_MODE }}"
         }
