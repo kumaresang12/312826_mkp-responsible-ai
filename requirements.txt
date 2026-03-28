@@ -65,7 +65,7 @@ safety==2.3.5
 
 # ----------------------------
 
-# Cryptography & security (UPDATED)
+# Cryptography & security (FIXED)
 
 # ----------------------------
 
@@ -91,12 +91,12 @@ cerberus==1.3.5
 
 # ----------------------------
 
-# Data quality / ML validation
+# Data quality / ML validation (UPDATED)
 
 # ----------------------------
 
 deepchecks==0.17.5
-great-expectations==0.17.21
+great-expectations>=0.18.0
 
 # ----------------------------
 
