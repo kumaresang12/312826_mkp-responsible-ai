@@ -86,14 +86,14 @@ jobs:
       # Secrets as JSON — keys are Helm value paths
       values_secrets: |-
         {
-          "global.config,AZURE_EMBEDDING_DEPLOYMENT": "${{ secrets.AZURE_EMBEDDING_DEPLOYMENT }}",
-          "global.config,AZURE_OPENAI_API_KEY": "${{ secrets.AZURE_OPENAI_API_KEY }}",
-          "global.config,AZURE_OPENAI_API_VERSION": "${{ secrets.AZURE_OPENAI_API_VERSION }}",
-          "global.config,AZURE_OPENAI_DEPLOYMENT_NAME": "${{ secrets.AZURE_OPENAI_DEPLOYMENT_NAME }}",
-          "global.config,AZURE_OPENAI_ENDPOINT": "${{ secrets.AZURE_OPENAI_ENDPOINT }}",
-          "global.config,AGENT_BASE_PATH": "${{ secrets.AGENT_BASE_PATH }}",
-          "global.config,PORT": "${{ secrets.PORT }}",
-          "global.config,PROXY_PATH": "${{ secrets.PROXY_PATH }}",
+          "global.config.AZURE_EMBEDDING_DEPLOYMENT": "${{ secrets.AZURE_EMBEDDING_DEPLOYMENT }}",
+          "global.config.AZURE_OPENAI_API_KEY": "${{ secrets.AZURE_OPENAI_API_KEY }}",
+          "global.config.AZURE_OPENAI_API_VERSION": "${{ secrets.AZURE_OPENAI_API_VERSION }}",
+          "global.config.AZURE_OPENAI_DEPLOYMENT_NAME": "${{ secrets.AZURE_OPENAI_DEPLOYMENT_NAME }}",
+          "global.config.AZURE_OPENAI_ENDPOINT": "${{ secrets.AZURE_OPENAI_ENDPOINT }}",
+          "global.config.AGENT_BASE_PATH": "${{ secrets.AGENT_BASE_PATH }}",
+          "global.config.PORT": "${{ secrets.PORT }}",
+          "global.config.PROXY_PATH": "${{ secrets.PROXY_PATH }}",
           "global.config.SCM_MCP_URL": "${{ secrets.SCM_MCP_URL }}",
           "global.config.SERVER_MODE": "${{ secrets.SERVER_MODE }}"
         }
