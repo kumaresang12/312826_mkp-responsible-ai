@@ -1,185 +1,215 @@
-# 312826_mkp-responsible-ai
+# RAI Project — Responsible AI Agents
 
-## Repository Overview
+## Overview
+**Description:**  
+RAI Project is a lightweight framework of Responsible AI (RAI) agents designed to analyze AI systems and source code for potential risks across multiple Responsible AI dimensions.
 
-Contains the code for Responsible AI validation agent. 
-The pipelines are separated out into another repository 312826_ci-cd.
+The system evaluates AI assets using specialized agents that focus on different governance areas:
 
-## Repository Rules and Restrictions
+- Security
+- Privacy
+- Fairness (Bias)
+- Reliability
+- Transparency
 
-This repository has configured rules and restrictions to maintain code quality and consistency. Please familiarize yourself with these requirements before contributing.
-
----
-
-## Branch Structure
-
-### Main Branches
-
-- **`main`** - Production-ready code. All releases are deployed from this branch.
-- **`release`** - Gate keeper branch used for parallel integration and performance test.
-- **`dev`** - Default branch for development. All feature branches should be created from and merged into `dev`.
-
-### Feature Branches
-
-All development work must be done in feature branches following the naming convention below.
+These agents provide automated analysis and recommendations to help developers and governance teams identify Responsible AI concerns early in the development lifecycle.
 
 ---
 
-## Code Review Requirements (CODEOWNERS)
+## Purpose and Intended Use
 
-This repository uses [CODEOWNERS](.github/CODEOWNERS) to automatically assign reviewers based on the files changed in your PR.
+The RAI framework is intended to assist developers, AI governance teams, and auditors in evaluating AI systems for potential Responsible AI risks.
 
-**What this means for you:**
-- When you create a PR, specific team members will automatically be requested as reviewers
-- You must obtain approval from the designated code owners before your PR can be merged
-- Different parts of the codebase may have different reviewers assigned
+The system performs automated checks on:
 
----
+- AI source code
+- Configuration files
+- Documentation artifacts
+- Repository assets
 
-## Branch Protection Rules
+Typical use cases include:
 
-The `dev`, `release` and `main` branches are protected with the following rules:
+- Responsible AI governance validation
+- Pre-deployment risk analysis
+- AI system documentation review
+- Developer guidance for Responsible AI practices
 
-### Pull Request Requirements:
-- ✅ **Pull requests are mandatory** - You cannot push directly to `dev`, `release` or `main`
-- ✅ **At least 1 approval required** - Your PR must be approved before merging
-- ✅ **All conversations must be resolved** - No outstanding review comments allowed
-- ✅ **Status checks must pass** - All CI/CD checks must succeed
-- ✅ **Branches must be up to date** - Rebase or merge latest changes before merging your PR
+The framework is designed as an **advisory analysis tool** and should be used alongside human review and governance processes.
 
 ---
 
-## Repository Rulesets
+## Repository Structure
 
-### Code Quality and Security
+agents/
+    agent_card.py
+    RAIAgent.py
+    bias_agent.py
+    privacy_agent.py
+    security_agent.py
+    reliability_agent.py
+    transparency_agent.py
 
-The following automated checks are enforced on all PRs to `dev`, `release` and `main`:
+core/agent_registry/
+    registry_services.py
 
-- ✅ **Code scanning** - Security vulnerabilities are automatically detected
-- ✅ **Code quality checks** - Quality gates from CI/CD must pass
-- ✅ **GitHub Copilot code review** - Automated code review suggestions are provided
+ui/
+    app.py
+    api_app.py
 
-### Branch Protection
+scripts/
+    mcp_health.py
 
-- ❌ **`dev`, `release` and `main` branches cannot be deleted** - These branches are permanently protected
+mcp_client.py
+start_all.ps1
+requirements.txt
+rai_agents.db
 
-### Branch Naming Convention
+Description:
 
-All feature branches must follow this naming pattern:
+agents/  
+Contains implementations of Responsible AI agents responsible for analyzing different risk dimensions.
 
-```
-^(feat|fix|hotfix)\/RIAI-\d+-[A-Za-z0-9-]+$
-```
+core/agent_registry/  
+Registry services responsible for managing agent registrations and metadata.
 
-**Valid branch names:**
-- `feat/RIAI-123-add-user-authentication`
-- `fix/RIAI-456-resolve-login-bug`
-- `hotfix/RIAI-789-critical-security-patch`
+ui/  
+User-facing application and API services.
 
-**Invalid branch names:**
-- `feature/new-login` ❌ (missing ticket number)
-- `RIAI-123-fix` ❌ (missing type prefix)
-- `feat/add-feature` ❌ (missing ticket number)
+scripts/  
+Utility scripts used for diagnostics and health checks.
 
-### File Restrictions
+mcp_client.py  
+Client entry point used to communicate with the multi-agent controller.
 
-To keep the repository clean and performant, the following restrictions apply:
+start_all.ps1  
+PowerShell helper script to start all system components on Windows.
 
-- ❌ **Maximum file size: 10 MB** - Larger files will be rejected
-- ❌ **Blocked file types:** `.zip`, `.exe`
-- ❌ **Blocked folders:** `bin/`, `obj/`, `node_modules/` (should be in `.gitignore`)
-
----
-
-## CI/CD and Workflows
-
-This repository orchestrates workflows from the separate CI/CD repository [312826_ci-cd](https://github.com/organization/312826_ci-cd).
-
-### Automated Workflows
-
-- Workflows automatically trigger on pushes to `main`, `release` or `dev` branches
-- Manual workflow triggers are available via GitHub Actions UI
-- Workflows call external repository pipelines for builds and deployments
+requirements.txt  
+Python dependencies required for running the project.
 
 ---
 
-## Development Workflow
+## Quick Start
 
-### Starting New Work
+Create a virtual environment:
 
-1. **Always start from the latest `dev` branch:**
-   ```bash
-   git checkout dev
-   git pull origin dev
-   ```
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 
-2. **Create a feature branch** following the naming convention:
-   ```bash
-   git checkout -b feat/RIAI-<ticket-number>-<short-description>
-   ```
-   
-   Example: `git checkout -b feat/RIAI-123-add-user-login`
+Start the project (Windows):
 
-3. **Make your changes** and commit with meaningful messages:
-   ```bash
-   git add .
-   git commit -m "feat(RIAI-123): add user login functionality"
-   ```
+./start_all.ps1
 
-### Submitting Changes
+Or start components manually:
 
-4. **Push your branch** to the remote repository:
-   ```bash
-   git push -u origin feat/RIAI-<ticket-number>-<short-description>
-   ```
+python ui/api_app.py
 
-5. **Create a Pull Request** targeting the `dev` branch:
-   - Use a clear, descriptive PR title
-   - Include the ticket number in the title (e.g., "RIAI-123: Add user login")
-   - Provide a detailed description of your changes
-   - Link to the related ticket/issue
+In another terminal:
 
-### PR Review Process
-
-6. **Wait for automated checks:**
-   - Code scanning must pass
-   - Code quality checks must succeed
-   - GitHub Copilot will provide automated review comments
-
-7. **Address review feedback:**
-   - Respond to all code owner comments
-   - Make requested changes
-   - Resolve all conversation threads
-   - Update your PR with new commits as needed
-
-8. **Get approval:**
-   - At least 1 approval from code owners is required
-   - All automated checks must be green
-   - All conversations must be resolved
-
-9. **Merge your PR:**
-   - Ensure your branch is up to date with `dev`
-   - Use the merge strategy specified by your team (merge, squash, or rebase)
-
-### Releasing to Production
-
-10. **Releases to `main`** are handled through PRs from `dev` → `release` → `main`:
-    - Only designated release managers create these PRs
-    - The same review and approval process applies
-    - Additional release notes may be required
+python mcp_client.py
 
 ---
 
-## Getting Help
+## Agents
 
-- **Questions about rules and restrictions?** Review this README or contact the DevOps team
-- **Need access or permissions?** Contact your team lead or repository administrators
-- **Experiencing issues with workflows?** Check the Actions tab or reach out to the CI/CD team
+RAIAgent.py  
+The master orchestration agent responsible for coordinating all Responsible AI agents and aggregating their results.
+
+bias_agent.py  
+Analyzes AI systems for potential fairness risks, including bias and discriminatory patterns.
+
+privacy_agent.py  
+Evaluates systems for privacy risks such as exposure of personally identifiable information (PII) and improper data handling.
+
+security_agent.py  
+Detects potential security vulnerabilities, including exposed secrets, insecure configurations, and unsafe endpoints.
+
+reliability_agent.py  
+Assesses robustness, stability, monitoring practices, and error handling in AI systems.
+
+transparency_agent.py  
+Evaluates documentation, explainability, traceability, and other transparency-related aspects of AI systems.
+
+agent_card.py  
+Helper module used to summarize and format agent outputs or metadata.
 
 ---
 
-## Additional Resources
+## Data Provenance
 
-- [GitHub Pull Requests](https://docs.github.com/en/pull-requests)
-- [CODEOWNERS Documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
-- [Git Best Practices](https://git-scm.com/book/en/v2)
+The RAI framework analyzes the following inputs:
+
+- Source code repositories
+- Uploaded AI assets
+- Configuration files
+- Documentation artifacts
+
+The framework does **not train machine learning models using user data**.
+
+Analysis is performed using a combination of:
+
+- Static rule-based detection
+- Pattern matching
+- LLM-assisted reasoning for contextual interpretation
+
+No external datasets are collected or stored by the framework.
+
+---
+
+## Responsible AI Alignment
+
+The RAI framework is designed to align with several Responsible AI governance frameworks, including:
+
+- NIST AI Risk Management Framework
+- EU AI Act transparency requirements
+- OECD AI Principles
+- ISO/IEC 42001 AI governance standards
+
+Each agent evaluates a subset of these principles to provide actionable recommendations for improving Responsible AI compliance.
+
+---
+
+## Limitations
+
+The framework provides automated analysis and guidance but has several limitations:
+
+- Static analysis only; runtime system behavior is not evaluated.
+- LLM-assisted reasoning may produce false positives or false negatives.
+- Security and privacy checks rely on known patterns and heuristics.
+- Results should be interpreted as guidance rather than definitive compliance certification.
+- Human review is recommended before making governance decisions.
+
+---
+
+## Development Notes
+
+The registry implementation is located in:
+
+core/agent_registry/registry_services.py
+
+This module contains APIs and database logic used for agent registration.
+
+Health checks can be executed using:
+
+scripts/mcp_health.py
+
+If you modify or add agents, update the registry and restart the UI/API components.
+
+---
+
+## Next Steps
+
+Future improvements may include:
+
+- Expanded Responsible AI checks
+- Improved explainability analysis
+- Additional governance reporting features
+- Integration with CI/CD pipelines
+- Enhanced dashboard visualizations
+
+---
+
+## Contact
+
+For questions, improvements, or feature requests, please open an issue or update the relevant modules in the repository.

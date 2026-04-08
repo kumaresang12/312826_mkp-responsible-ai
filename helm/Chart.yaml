@@ -1,0 +1,4 @@
+apiVersion: v2
+name: raiagent
+description: Helm chart for deploying raiagent application.
+version: 1.1.1
