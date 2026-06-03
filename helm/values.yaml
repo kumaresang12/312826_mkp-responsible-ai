@@ -1,13 +1,14 @@
 # Application-specific values
 appName: raiagent
 namespace: marketplace
- 
-# Deployment values
+
+# Docker image — repository and tag are overridden by the deploy workflow
 image:
-  registry: "" # Specify registry if needed
-  name:  # Name of the container image
-  tag:  # Image tag
-  registrySecret: acr-regcred # Kubernetes secret name for pulling images
+  repository: reinvention-ai/responsibleai-agent
+  tag: latest
+  pullPolicy: Always
+
+replicaCount: 1
 
 resources:
   limits:
@@ -16,39 +17,47 @@ resources:
   requests:
     cpu: 100m
     memory: 1Gi
- 
+
 # Service values
 service:
-  type: ClusterIP # Kubernetes service type (ClusterIP, NodePort, LoadBalancer)
-  port: 8008 # Port exposed on the service
+  type: ClusterIP
+  port: 8008
   PROXY_PATH: /rai
   AGENT_BASE_PATH: /
- 
-# ConfigMap values
-configmap:
-  AZURE_OPENAI_API_KEY: "" # Azure OpenAI API key
-  AZURE_OPENAI_ENDPOINT: "" # Azure OpenAI endpoint
-  AZURE_OPENAI_DEPLOYMENT_NAME: "" # Azure OpenAI deployment name
-  AZURE_OPENAI_API_VERSION: "" # Azure OpenAI API version
-  AZURE_EMBEDDING_DEPLOYMENT: "" # Azure embedding deployment name
-  VALIDATOR_AGENT_URL: "" # Validator agent URL
-  SCM_MCP_URL: "" # SCM MCP URL
-  PORT: "" # PORT value
-  SERVER_MODE: "" # Server
-  APP_URL: "" # app url
-  PROXY_PATH: "" # proxy path 
-  AGENT_BASE_PATH: "" # agent base path
-  LLM_CONFIG_GRAPHQL_URL: "" #llm config
-  KEYCLOAK_BASE_URL: "" 
-  KEYCLOAK_REALM: ""
-  KEYCLOAK_CLIENT_ID: ""
-  KEYCLOAK_CLIENT_SECRET: ""
- 
+
+# Static environment variables (same across all environments)
+env: {}
+
+# Dynamic configuration populated by CI/CD at deploy time
+# All resolved values are injected as flat .Values.env keys
+global:
+  config: {}   # Non-sensitive values resolved from SSM / GitHub vars
+  secrets: {}  # Sensitive values resolved from SSM / GitHub secrets
+
 # Ingress values
 ingress:
-  enabled: false # Enable/disable ingress
-  path: /rai # Path for ingress
-  host: reinvention-marketplace.gvsmb.com # Hostname for ingress
+  enabled: false
+  path: /rai
+  host: reinvention-marketplace.gvsmb.com
   annotations:
-    kubernetes.io/ingress.class: nginx # Ingress class annotation
+    kubernetes.io/ingress.class: nginx
+
+livenessProbe:
+  enabled: true
+  path: /.well-known/agent.json
+  initialDelaySeconds: 30
+  periodSeconds: 20
+
+readinessProbe:
+  enabled: true
+  path: /.well-known/agent.json
+  initialDelaySeconds: 15
+  periodSeconds: 10
+
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 5
+
+podDisruptionBudget:
+  minAvailable: 1
 
