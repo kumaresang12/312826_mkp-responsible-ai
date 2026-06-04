@@ -1,14 +1,17 @@
+﻿# =============================================================================
+# Build Workflow: Responsible AI Agent
+# =============================================================================
 name: Build Responsible AI Agent
 
 on:
-  push:
-    branches: [main, dev]
-    tags: ['v*']
-    paths-ignore: ['**.md', 'docs/**']
-
-  pull_request:
-    branches: [main, dev]
-    paths-ignore: ['**.md', 'docs/**']
+  # push:
+  #   branches: [main, dev]
+  #   tags: ['v*']
+  #   paths-ignore: ['**.md', 'docs/**']
+  
+  # pull_request:
+  #   branches: [main, dev]
+  #   paths-ignore: ['**.md', 'docs/**']
 
   workflow_dispatch:
     inputs:
@@ -21,24 +24,46 @@ on:
     types: [build]
 
 permissions:
-  contents: read
   id-token: write
+  contents: read
+  security-events: write
 
 jobs:
   build:
     name: Build & Publish
     uses: Accenture-NEU/312826_ci-cd/.github/workflows/py-build-publish.yml@dev
     with:
+      # ════════════════════════════════════════════════════════════════════════
+      # APPLICATION IDENTITY
+      # ════════════════════════════════════════════════════════════════════════
       app-name: responsible-ai
       ecr-repository: reinvention-ai/responsibleai-agent
+
+      # ════════════════════════════════════════════════════════════════════════
+      # SOURCE CONFIGURATION
+      # ════════════════════════════════════════════════════════════════════════
       working-directory: '.'
       python-version: '3.11'
+
+      # ════════════════════════════════════════════════════════════════════════
+      # TEST & LINT
+      # ════════════════════════════════════════════════════════════════════════
       skip-tests: true
+
+      # ════════════════════════════════════════════════════════════════════════
+      # DEPLOYMENT PACKAGING
+      # Paths relative to working-directory
+      # ════════════════════════════════════════════════════════════════════════
       deployment-type: helm
       manifests-path: 'helm/'
       deploy-values-path: 'deploy/'
+
+      # ════════════════════════════════════════════════════════════════════════
+      # PASS-THROUGH VALUES
+      # ════════════════════════════════════════════════════════════════════════
       version-override: ${{ inputs.version-override || github.event.client_payload.version || '' }}
       caller-ref: ${{ github.event.client_payload.ref || github.ref }}
       caller-ref-name: ${{ github.event.client_payload.ref_name || github.ref_name }}
       caller-sha: ${{ github.event.client_payload.sha || github.sha }}
+
     secrets: inherit
