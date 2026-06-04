@@ -5,25 +5,22 @@ metadata:
 
 values:
   # ?? From SSM Parameter Store ???????????????????????????????????????
-  KEYCLOAK_CLIENT_ID:  "ssm:///${ENVIRONMENT}/riai/marketplace/keycloak/backend_client_id"
-  KEYCLOAK_CLIENT_SECRET: "ssm:///${ENVIRONMENT}/riai/marketplace/keycloak/backend_client_secret"
-  KEYCLOAK_REALM:      "ssm:///${ENVIRONMENT}/riai/keycloak/realm_name"
-  KEYCLOAK_BASE_URL:   "ssm:///${ENVIRONMENT}/riai/keycloak/external_url"
-  HOST:                "ssm:///${ENVIRONMENT}/riai/marketplace/external_url"
+  KEYCLOAK_CLIENT_ID:      "ssm:///${ENVIRONMENT}/riai/marketplace/keycloak/backend_client_id"
+  KEYCLOAK_CLIENT_SECRET:  "ssm:///${ENVIRONMENT}/riai/marketplace/keycloak/backend_client_secret"
+  KEYCLOAK_REALM:          "ssm:///${ENVIRONMENT}/riai/keycloak/realm_name"
+  KEYCLOAK_BASE_URL:       "ssm:///${ENVIRONMENT}/riai/keycloak/external_url"
+  HOST:                    "ssm:///${ENVIRONMENT}/riai/marketplace/external_url"
 
   # ?? From GitHub Secrets ????????????????????????????????????????????
-  AZURE_EMBEDDING_DEPLOYMENT:   "secret://AZURE_EMBEDDING_DEPLOYMENT"
-  AZURE_OPENAI_API_KEY:         "secret://AZURE_OPENAI_API_KEY"
-  AZURE_OPENAI_API_VERSION:     "secret://AZURE_OPENAI_API_VERSION"
-  AZURE_OPENAI_DEPLOYMENT_NAME: "secret://AZURE_OPENAI_DEPLOYMENT_NAME"
-  AZURE_OPENAI_ENDPOINT:        "secret://AZURE_OPENAI_ENDPOINT"
-  AGENT_BASE_PATH:              "secret://AGENT_BASE_PATH"
-  PORT:                         "secret://PORT"
-  PROXY_PATH:                   "secret://PROXY_PATH"
-  SCM_MCP_URL:                  "secret://SCM_MCP_URL"
-  SERVER_MODE:                  "secret://SERVER_MODE"
-  VALIDATOR_AGENT_URL:          "secret://VALIDATOR_AGENT_URL"
-  LLM_CONFIG_GRAPHQL_URL:       "secret://LLM_CONFIG_GRAPHQL_URL"
+  AZURE_EMBEDDING_DEPLOYMENT:   "secret://MKP_AZURE_EMBEDDING_DEPLOYMENT"
+  AZURE_OPENAI_API_KEY:         "secret://MKP_AZURE_OPENAI_API_KEY"
+  AZURE_OPENAI_API_VERSION:     "secret://MKP_AZURE_OPENAI_API_VERSION"
+  AZURE_OPENAI_DEPLOYMENT_NAME: "secret://MKP_AZURE_OPENAI_DEPLOYMENT_NAME"
+  AZURE_OPENAI_ENDPOINT:        "secret://MKP_AZURE_OPENAI_ENDPOINT"
+  SCM_MCP_URL:                  "secret://MKP_SCM_MCP_URL"
+  SERVER_MODE:                  "secret://MKP_SERVER_MODE"
+  VALIDATOR_AGENT_URL:          "secret://MKP_VALIDATOR_AGENT_URL"
+  LLM_CONFIG_GRAPHQL_URL:       "secret://MKP_LLM_CONFIG_GRAPHQL_URL"
 
   # ?? From workflow environment ??????????????????????????????????????
   ENVIRONMENT: "env://ENVIRONMENT"
