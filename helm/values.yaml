@@ -2,7 +2,7 @@
 appName: raiagent
 namespace: marketplace
 
-# Docker image — repository and tag are overridden by the deploy workflow
+# Docker image ï¿½ repository and tag are overridden by the deploy workflow
 image:
   repository: reinvention-ai/responsibleai-agent
   tag: latest
