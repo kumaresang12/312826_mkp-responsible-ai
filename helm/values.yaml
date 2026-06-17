@@ -8,11 +8,21 @@ image:
   name:  # Name of the container image
   tag:  # Image tag
   registrySecret: acr-regcred # Kubernetes secret name for pulling images
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 2Gi
+  requests:
+    cpu: 100m
+    memory: 1Gi
  
 # Service values
 service:
   type: ClusterIP # Kubernetes service type (ClusterIP, NodePort, LoadBalancer)
   port: 8008 # Port exposed on the service
+  PROXY_PATH: /rai
+  AGENT_BASE_PATH: /
  
 # ConfigMap values
 configmap:

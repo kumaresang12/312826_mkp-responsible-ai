@@ -42,7 +42,8 @@ def resolve_repo_coordinates(repo_url: str) -> Dict[str, str]:
     path = parsed.path.strip("/").removesuffix(".git")
 
     # GitHub
-    if parsed.netloc.lower().endswith("github.com"):
+    github_hosts = {"github.com", "www.github.com"}
+    if parsed.netloc.lower().strip() in github_hosts:
         return {
             "scm_type": "github",
             "base_url": f"{parsed.scheme}://{parsed.netloc}",
