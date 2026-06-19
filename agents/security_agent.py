@@ -727,14 +727,11 @@ def scan(payload: dict):
         return agent.scan()
  
     except Exception as e:
-
+        # Log only minimal error details to avoid information exposure
+        logging.error("Unhandled exception in Security Agent scan endpoint: %s", str(e))
         return {
-
-            "agent_name":"Security Agent",
-
-            "result":"Fail",
-
-            "issues":[{"issue":str(e)}]
-
+            "agent_name": "Security Agent",
+            "result": "Fail",
+            "issues": [{"issue": "An internal error occurred. Please contact support."}]
         }
  
