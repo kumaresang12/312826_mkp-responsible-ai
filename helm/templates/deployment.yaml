@@ -22,9 +22,9 @@ spec:
           env: []
           envFrom:
           - configMapRef:
-              name: raiagent-configmap
+              name: rai-agent-configmap
           - secretRef:
-              name: raiagent-secrets
+              name: rai-agent-secrets
       imagePullSecrets:
         - name: {{ .Values.image.registrySecret | quote }}
 
