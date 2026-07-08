@@ -80,17 +80,14 @@ jobs:
         KEYCLOAK_REALM=/riai/keycloak/realm_name
         KEYCLOAK_BASE_URL=/riai/keycloak/external_url
         HOST=/riai/marketplace/external_url
+        LITELLM_KEY=/riai/litellm/keys/key-mkp-tenant1
+        LITELLM_URL=/riai/litellm/url
       ssm-fail-on-missing: true
 
     secrets:
       # Secrets as JSON — keys are Helm value paths
       values_secrets: |-
         {
-          "global.config.AZURE_EMBEDDING_DEPLOYMENT": "${{ secrets.AZURE_EMBEDDING_DEPLOYMENT }}",
-          "global.config.AZURE_OPENAI_API_KEY": "${{ secrets.AZURE_OPENAI_API_KEY }}",
-          "global.config.AZURE_OPENAI_API_VERSION": "${{ secrets.AZURE_OPENAI_API_VERSION }}",
-          "global.config.AZURE_OPENAI_DEPLOYMENT_NAME": "${{ secrets.AZURE_OPENAI_DEPLOYMENT_NAME }}",
-          "global.config.AZURE_OPENAI_ENDPOINT": "${{ secrets.AZURE_OPENAI_ENDPOINT }}",
           "global.config.AGENT_BASE_PATH": "${{ secrets.AGENT_BASE_PATH }}",
           "global.config.PORT": "${{ secrets.PORT }}",
           "global.config.PROXY_PATH": "${{ secrets.PROXY_PATH }}",
