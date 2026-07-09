@@ -26,11 +26,6 @@ service:
  
 # ConfigMap values
 configmap:
-  AZURE_OPENAI_API_KEY: "" # Azure OpenAI API key
-  AZURE_OPENAI_ENDPOINT: "" # Azure OpenAI endpoint
-  AZURE_OPENAI_DEPLOYMENT_NAME: "" # Azure OpenAI deployment name
-  AZURE_OPENAI_API_VERSION: "" # Azure OpenAI API version
-  AZURE_EMBEDDING_DEPLOYMENT: "" # Azure embedding deployment name
   VALIDATOR_AGENT_URL: "" # Validator agent URL
   SCM_MCP_URL: "" # SCM MCP URL
   PORT: "" # PORT value
@@ -39,7 +34,14 @@ configmap:
   PROXY_PATH: "" # proxy path 
   AGENT_BASE_PATH: "" # agent base path
   LLM_CONFIG_GRAPHQL_URL: "" #llm config
-  KEYCLOAK_BASE_URL: "" 
+
+secrets:
+  AZURE_OPENAI_API_KEY: "" # Azure OpenAI API key
+  AZURE_OPENAI_ENDPOINT: "" # Azure OpenAI endpoint
+  AZURE_OPENAI_DEPLOYMENT_NAME: "" # Azure OpenAI deployment name
+  AZURE_OPENAI_API_VERSION: "" # Azure OpenAI API version
+  AZURE_EMBEDDING_DEPLOYMENT: "" # Azure embedding deployment nam
+  KEYCLOAK_BASE_URL: ""
   KEYCLOAK_REALM: ""
   KEYCLOAK_CLIENT_ID: ""
   KEYCLOAK_CLIENT_SECRET: ""
