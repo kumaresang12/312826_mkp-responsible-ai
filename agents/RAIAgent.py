@@ -15,7 +15,7 @@ load_dotenv(find_dotenv())
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("RAI-Master-Agent")
 
-VERIFY_SSL = False
+VERIFY_SSL = os.getenv("VERIFY_SSL", "true").lower() in ("1", "true", "yes")
 MAX_WORKERS = int(os.getenv("MASTER_MAX_WORKERS", "5"))
 
 # ---------------------------------------------------------
