@@ -42,16 +42,6 @@ python -m uvicorn agents.server:app \
   --host 0.0.0.0 --port 8008 &
 sleep 4
  
-# --------------------------------------------------
-# RAI Trigger Executor
-# --------------------------------------------------
-echo "Starting RAI Trigger Executor on port 8010..."
-python -m uvicorn agents.server:app \
-  --host 0.0.0.0 --port 8010 &
-sleep 2
- 
-
- 
 echo "✅ All services started successfully."
  
 # Keep all background services alive

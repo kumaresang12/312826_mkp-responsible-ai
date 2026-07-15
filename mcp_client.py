@@ -42,8 +42,7 @@ def resolve_repo_coordinates(repo_url: str) -> Dict[str, str]:
     path = parsed.path.strip("/").removesuffix(".git")
 
     # GitHub
-    github_hosts = {"github.com", "www.github.com"}
-    if parsed.netloc.lower().strip() in github_hosts:
+    if parsed.netloc.lower().endswith("github.com"):
         return {
             "scm_type": "github",
             "base_url": f"{parsed.scheme}://{parsed.netloc}",
@@ -103,10 +102,22 @@ def extract_zip_base64(payload: Any) -> str:
 # =========================================================
 # ZIP extraction
 # =========================================================
+def _safe_extract_zip(z: zipfile.ZipFile, destination: Path) -> None:
+    """Extract a ZIP archive while blocking path traversal (Zip Slip)."""
+    dest_root = destination.resolve()
+
+    for member in z.infolist():
+        member_path = (dest_root / member.filename).resolve()
+        if member_path != dest_root and dest_root not in member_path.parents:
+            raise RuntimeError(f"Blocked zip path traversal: {member.filename}")
+
+    z.extractall(dest_root)
+
+
 def unpack_repository(zip_b64: str, destination: Path) -> None:
     raw = base64.b64decode(zip_b64)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        z.extractall(destination)
+        _safe_extract_zip(z, destination)
 
 # =========================================================
 # ASYNC MCP FETCH (PROD PATH)
@@ -210,16 +221,13 @@ def _local_repo_zip_fallback(
     extract_path.mkdir(parents=True, exist_ok=True)
 
     with zipfile.ZipFile(zip_path, "r") as z:
-        z.extractall(extract_path)
+        _safe_extract_zip(z, extract_path)
 
 
     log.warning(
         "LOCAL ZIP FALLBACK | zip=%s",
         zip_path,
     )
-
-    with zipfile.ZipFile(zip_path, "r") as z:
-        z.extractall(extract_path)
 
     return extract_path
 
