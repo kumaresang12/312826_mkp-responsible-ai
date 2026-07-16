@@ -6,10 +6,10 @@
 
 fastapi==0.128.8
 uvicorn[standard]==0.40.0
-requests==2.32.5
+requests==2.33.0
 httpx>=0.28.1
-python-dotenv==1.2.1
-python-multipart==0.0.9
+python-dotenv==1.2.2
+python-multipart==0.0.31
 fastmcp==3.2.0
 
 # ----------------------------
@@ -71,7 +71,7 @@ safety>=3.0.0
 
 # ----------------------------
 
-cryptography==46.0.5
+cryptography==48.0.1
 pyOpenSSL>=25.3.0
 
 # ----------------------------
@@ -124,7 +124,7 @@ python-frontmatter==1.1.0
 
 # ----------------------------
 
-protobuf==5.29.5
+protobuf==5.29.6
 
 # ----------------------------
 
@@ -141,4 +141,4 @@ a2a-sdk[http-server]==0.3.22
 # ----------------------------
 
 langchain-mcp-adapters==0.2.1
-litellm==1.80.0
+litellm==1.84.0
