@@ -2,7 +2,8 @@
 apiVersion: autoscaling/v2beta2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "common.name" . }}-hpa
+  name: {{ include "raiagent.fullname" . }}
+  namespace: {{ include "raiagent.namespace" . }}
 spec:
   maxReplicas: {{ .Values.hpa.maxReplicas }}
   minReplicas: {{ .Values.hpa.minReplicas }}
