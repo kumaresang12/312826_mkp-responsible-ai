@@ -30,10 +30,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ include "raiagent.fullname" . }}-configmap
-            {{- if .Values.global.secrets }}
             - secretRef:
                 name: {{ include "raiagent.fullname" . }}-secrets
-            {{- end }}
           {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
             httpGet:
@@ -50,5 +48,3 @@ spec:
             initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
           {{- end }}
-
-
