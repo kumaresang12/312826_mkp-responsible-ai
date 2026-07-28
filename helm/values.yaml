@@ -32,7 +32,11 @@ env: {}
 # All resolved values are injected as flat .Values.env keys
 global:
   config: {}   # Non-sensitive values resolved from SSM / GitHub vars
-  secrets: {}  # Sensitive values resolved from SSM / GitHub secrets
+  secrets:
+    KEYCLOAK_CLIENT_ID: ""
+    KEYCLOAK_CLIENT_SECRET: ""
+    KEYCLOAK_REALM: ""
+    KEYCLOAK_BASE_URL: ""
 
 # Ingress values
 ingress:
@@ -60,4 +64,43 @@ autoscaling:
 
 podDisruptionBudget:
   minAvailable: 1
+
+configmap:
+  create: true
+  # The name of the configmap to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: responsible-ai-config
+  setImmutable: false
+  # Annotations to add to the configmap
+  annotations: {}
+  configmapFromValues:
+    enabled: true
+  configmapContents:
+    AGENT_BASE_PATH: /
+    APP_URL: "{{- .Values.env.HOST }}"
+    LLM_CONFIG_GRAPHQL_URL: http://neumpapi.{{ default .Release.Namespace }}.svc.cluster.local:8030/riai/marketplace-api/graphql
+    PORT: "{{- .Values.service.port }}"
+    PROXY_PATH: /rai
+    SCM_MCP_URL: http://mcpscm.{{ default .Release.Namespace }}.svc.cluster.local:8002/scm
+    SERVER_MODE: production
+    VALIDATOR_AGENT_URL: http://neumpapi.{{ default .Release.Namespace }}.svc.cluster.local:8030/riai/marketplace-api/validator_status
+
+networkPolicy:
+  enabled: false
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  # average total CPU usage per pod (1-100)
+  targetCPUUtilizationPercentage: 80
+  # average memory usage per pod (100Mi-1Gi)
+  # targetMemoryUtilizationPercentage: 80
+
+secrets:
+  create: true
 
