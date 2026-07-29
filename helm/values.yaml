@@ -81,7 +81,7 @@ configmap:
     LLM_CONFIG_GRAPHQL_URL: http://neumpapi.{{ default .Release.Namespace }}.svc.cluster.local:8030/riai/marketplace-api/graphql
     PORT: "{{- .Values.service.port }}"
     PROXY_PATH: /rai
-    SCM_MCP_URL: http://mcpscm.{{ default .Release.Namespace }}.svc.cluster.local:8002/scm
+    SCM_MCP_URL: http://scm-mcp.{{ default .Release.Namespace }}.svc.cluster.local:8002/scm
     SERVER_MODE: production
     VALIDATOR_AGENT_URL: http://neumpapi.{{ default .Release.Namespace }}.svc.cluster.local:8030/riai/marketplace-api/validator_status
 
