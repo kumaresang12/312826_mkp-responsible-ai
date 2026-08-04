@@ -1,13 +1,27 @@
+{{- if .Values.configmap.create }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "raiagent.fullname" . }}-configmap
+  {{- with .Values.configmap.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+{{- if .Values.configmap.setImmutable }}
+{{- if eq .Capabilities.KubeVersion.Major "v1.19" }}
+immutable: true
+{{- else }}
+ {{- fail "Immutable field can be set in a configmap starting from kubernetes version v1.19" }}
+{{- end }}
+{{- end }}
 data:
-  VALIDATOR_AGENT_URL: "{{- .Values.global.config.VALIDATOR_AGENT_URL }}"
-  SCM_MCP_URL: {{ .Values.global.config.SCM_MCP_URL | quote }}
-  PORT: {{ .Values.service.PORT | quote }}
-  SERVER_MODE: {{ .Values.global.config.SERVER_MODE | quote }}
-  APP_URL: "{{- .Values.global.config.HOST }}"
-  PROXY_PATH: {{ .Values.service.PROXY_PATH | quote }}
-  AGENT_BASE_PATH: {{ .Values.service.AGENT_BASE_PATH | quote }}
-  LLM_CONFIG_GRAPHQL_URL: "{{- .Values.global.config.LLM_CONFIG_GRAPHQL_URL }}"
+{{- if .Values.configmap.configmapFromValues.enabled }}
+    {{- with .Values.configmap.configmapContents }}
+    {{- range $key, $value := . }}
+    {{- printf "%s: %s" $key (tpl $value $ | quote) | nindent 2 }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}

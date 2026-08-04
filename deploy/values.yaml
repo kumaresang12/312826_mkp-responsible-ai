@@ -1,0 +1,32 @@
+apiVersion: riai.accenture.com/v1
+kind: PlaceholderValues
+metadata:
+  name: responsible-ai
+
+values:
+  # ?? From SSM Parameter Store ???????????????????????????????????????
+  KEYCLOAK_CLIENT_ID:      "ssm:///${ENVIRONMENT}/riai/marketplace/keycloak/backend_client_id"
+  KEYCLOAK_CLIENT_SECRET:  "ssm:///${ENVIRONMENT}/riai/marketplace/keycloak/backend_client_secret"
+  KEYCLOAK_REALM:          "ssm:///${ENVIRONMENT}/riai/keycloak/realm_name"
+  KEYCLOAK_BASE_URL:       "ssm:///${ENVIRONMENT}/riai/keycloak/external_url"
+  HOST:                    "ssm:///${ENVIRONMENT}/riai/marketplace/external_url"
+
+  ###### From GitHub Secrets ????????????????????????????????????????????
+
+  ###### From workflow environment ??????????????????????????????????????
+  ENVIRONMENT: "env://ENVIRONMENT"
+
+localDefaults:
+  KEYCLOAK_CLIENT_ID:  "local-client-id"
+  KEYCLOAK_CLIENT_SECRET: "local-client-secret"
+  KEYCLOAK_REALM:      "dev"
+  KEYCLOAK_BASE_URL:   "http://localhost:8080"
+  HOST:                "http://localhost:8008"
+  AGENT_BASE_PATH: "/"
+  PORT: "8008"
+  PROXY_PATH: "/rai"
+  SCM_MCP_URL: "http://localhost:9000"
+  SERVER_MODE: "development"
+  VALIDATOR_AGENT_URL: "http://localhost:8001"
+  LLM_CONFIG_GRAPHQL_URL: "http://localhost:4000/graphql"
+  ENVIRONMENT: "local"
